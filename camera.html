@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI相机主界面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #000;
+            overflow: hidden;
+        }
+        
+        .camera-viewfinder {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+        }
+        
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 33.333% 33.333%;
+            pointer-events: none;
+        }
+        
+        .ai-recognition-badge {
+            animation: fadeInOut 3s ease-in-out;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(-10px); }
+            20% { opacity: 1; transform: translateY(0); }
+            80% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+        
+        .style-card {
+            transition: all 0.3s ease;
+        }
+        
+        .style-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .style-card.active {
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .shutter-button {
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+        
+        .shutter-button:active {
+            transform: scale(0.95);
+        }
+        
+        .param-suggestion {
+            backdrop-filter: blur(10px);
+            background: rgba(0,0,0,0.7);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 图片加载失败时的后备样式 */
+        .style-card img {
+            background: inherit;
+        }
+        
+        .style-card img[alt="暮霞"] {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        }
+        
+        .style-card img[alt="晨曦"] {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        }
+        
+        .style-card img[alt="夜幕"] {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+        }
+        
+        .style-card img[alt="晴空"] {
+            background: linear-gradient(135deg, #00cec9 0%, #55a3ff 100%);
+        }
+        
+        .style-card img[alt="锦春"] {
+            background: linear-gradient(135deg, #fd79a8 0%, #00b894 100%);
+        }
+    </style>
+</head>
+<body class="bg-black h-screen">
+    <!-- 顶部工具栏 -->
+    <div class="flex justify-between items-center px-4 py-3 bg-black bg-opacity-50 backdrop-blur-md">
+        <div class="flex items-center space-x-4">
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-bolt text-lg"></i>
+            </button>
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-adjust text-lg"></i>
+            </button>
+            <button class="text-yellow-400 bg-yellow-400 bg-opacity-20 px-3 py-1 rounded-full text-sm">
+                AI开启
+            </button>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-magic text-lg"></i>
+            </button>
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-expand-arrows-alt text-lg"></i>
+            </button>
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-cog text-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 主拍摄区域 -->
+    <div class="camera-viewfinder h-96 relative">
+        <!-- 九宫格辅助线 -->
+        <div class="grid-overlay"></div>
+        
+        <!-- AI识别结果显示 -->
+        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 fade-in">
+            <div class="text-green-400 text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full backdrop-blur-md">
+                识别：东方明珠 / 夜景 / HDR建议
+            </div>
+        </div>
+        
+        <!-- AI效果提示浮层 -->
+        <div class="absolute top-16 left-1/2 transform -translate-x-1/2 ai-recognition-badge">
+            <div class="bg-yellow-400 bg-opacity-90 text-black px-4 py-2 rounded-lg text-sm font-medium">
+                暮霞AI视效已生效
+            </div>
+        </div>
+    </div>
+
+    <!-- 风格推荐卡片区 -->
+    <div class="px-4 py-3">
+        <div class="flex overflow-x-auto space-x-3 pb-2">
+            <div class="style-card active flex-shrink-0 w-20 text-center">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-orange-400 to-red-500 mb-2">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=64&h=64&fit=crop&auto=format" 
+                         alt="暮霞" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">暮霞</span>
+            </div>
+            <div class="style-card flex-shrink-0 w-20 text-center">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-blue-400 to-purple-500 mb-2">
+                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=64&h=64&fit=crop&auto=format" 
+                         alt="晨曦" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">晨曦</span>
+            </div>
+            <div class="style-card flex-shrink-0 w-20 text-center">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-gray-700 to-gray-900 mb-2">
+                    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=64&h=64&fit=crop&auto=format" 
+                         alt="夜幕" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">夜幕</span>
+            </div>
+            <div class="style-card flex-shrink-0 w-20 text-center">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-green-400 to-blue-400 mb-2">
+                    <img src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=64&h=64&fit=crop&auto=format" 
+                         alt="晴空" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">晴空</span>
+            </div>
+            <div class="style-card flex-shrink-0 w-20 text-center">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-pink-400 to-green-400 mb-2">
+                    <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=64&h=64&fit=crop&auto=format" 
+                         alt="锦春" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">锦春</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI参数推荐 -->
+    <div class="px-4 mb-4">
+        <div class="param-suggestion rounded-xl p-3 fade-in">
+            <div class="text-yellow-400 text-sm font-medium mb-1">推荐参数</div>
+            <div class="text-white text-xs">ISO 400 / 快门 1/60s / 白平衡：日光</div>
+            <button class="mt-2 bg-yellow-400 text-black px-4 py-1 rounded-full text-xs font-medium hover:bg-yellow-300 transition-colors">
+                一键应用
+            </button>
+        </div>
+    </div>
+
+    <!-- 底部控制区 -->
+    <div class="absolute bottom-0 left-0 right-0 pb-8">
+        <!-- 拍摄按钮区 -->
+        <div class="flex justify-center items-center mb-6">
+            <button class="w-6 h-6 text-white mr-8">
+                <i class="fas fa-images text-2xl"></i>
+            </button>
+            
+            <button class="shutter-button w-20 h-20 rounded-full flex items-center justify-center">
+                <div class="w-16 h-16 bg-white rounded-full"></div>
+            </button>
+            
+            <button class="w-6 h-6 text-white ml-8">
+                <i class="fas fa-sync-alt text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- 拍摄模式提示 -->
+        <div class="text-center text-yellow-400 text-sm font-medium">
+            AI 视效模式
+        </div>
+
+        <!-- 底部功能栏 -->
+        <div class="flex justify-center items-center space-x-12 mt-6">
+            <button class="text-white text-sm font-medium">拍照</button>
+            <button class="text-gray-400 text-sm">录像</button>
+            <button class="text-gray-400 text-sm">更多</button>
+        </div>
+    </div>
+
+    <script>
+        // 图片加载错误处理
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('error', function() {
+                this.style.opacity = '0';
+                this.parentElement.style.background = this.style.background || 'inherit';
+            });
+        });
+
+        // 风格卡片点击交互
+        document.querySelectorAll('.style-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // 移除其他卡片的active状态
+                document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+                // 添加当前卡片的active状态
+                this.classList.add('active');
+                
+                // 模拟参数更新
+                const paramText = this.querySelector('span').textContent;
+                const paramSuggestion = document.querySelector('.param-suggestion');
+                paramSuggestion.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    paramSuggestion.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+
+        // 一键应用按钮交互
+        document.querySelector('.param-suggestion button').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-check mr-1"></i>已应用';
+            this.classList.remove('bg-yellow-400', 'text-black');
+            this.classList.add('bg-green-500', 'text-white');
+            
+            setTimeout(() => {
+                this.innerHTML = '一键应用';
+                this.classList.remove('bg-green-500', 'text-white');
+                this.classList.add('bg-yellow-400', 'text-black');
+            }, 2000);
+        });
+
+        // 拍摄按钮交互
+        document.querySelector('.shutter-button').addEventListener('click', function() {
+            // 模拟拍摄闪光效果
+            document.body.style.background = '#fff';
+            setTimeout(() => {
+                document.body.style.background = '#000';
+            }, 100);
+        });
+    </script>
+</body>
+</html> 

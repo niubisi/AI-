@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小米AI相机原型</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        .phone-frame {
+            width: 393px;
+            height: 852px;
+            background: #000;
+            border-radius: 36px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+        .status-bar {
+            height: 44px;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+        }
+        iframe {
+            border: none;
+            width: 100%;
+            height: calc(100% - 44px);
+        }
+        .prototype-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .prototype-title {
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .phone-label {
+            color: #fff;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="prototype-container">
+        <h1 class="prototype-title">小米AI相机原型 - 高保真界面设计</h1>
+        
+        <!-- 主拍摄界面 -->
+        <div>
+            <div class="phone-frame">
+                <div class="status-bar flex justify-between items-center px-6 text-white text-sm">
+                    <span>9:41</span>
+                    <div class="flex items-center space-x-1">
+                        <i class="fas fa-signal text-xs"></i>
+                        <i class="fas fa-wifi text-xs"></i>
+                        <span class="text-xs">100%</span>
+                        <i class="fas fa-battery-full text-xs"></i>
+                    </div>
+                </div>
+                <iframe src="camera.html"></iframe>
+            </div>
+            <div class="phone-label">主拍摄界面 - AI智能识别</div>
+        </div>
+
+        <!-- AI参数浮层 -->
+        <div>
+            <div class="phone-frame">
+                <div class="status-bar flex justify-between items-center px-6 text-white text-sm">
+                    <span>9:41</span>
+                    <div class="flex items-center space-x-1">
+                        <i class="fas fa-signal text-xs"></i>
+                        <i class="fas fa-wifi text-xs"></i>
+                        <span class="text-xs">100%</span>
+                        <i class="fas fa-battery-full text-xs"></i>
+                    </div>
+                </div>
+                <iframe src="ai-float.html"></iframe>
+            </div>
+            <div class="phone-label">AI口令识别浮层</div>
+        </div>
+
+        <!-- 设置界面 -->
+        <div>
+            <div class="phone-frame">
+                <div class="status-bar flex justify-between items-center px-6 text-white text-sm">
+                    <span>9:41</span>
+                    <div class="flex items-center space-x-1">
+                        <i class="fas fa-signal text-xs"></i>
+                        <i class="fas fa-wifi text-xs"></i>
+                        <span class="text-xs">100%</span>
+                        <i class="fas fa-battery-full text-xs"></i>
+                    </div>
+                </div>
+                <iframe src="settings.html"></iframe>
+            </div>
+            <div class="phone-label">AI设置与模型管理</div>
+        </div>
+
+        <!-- 风格预览界面 -->
+        <div>
+            <div class="phone-frame">
+                <div class="status-bar flex justify-between items-center px-6 text-white text-sm">
+                    <span>9:41</span>
+                    <div class="flex items-center space-x-1">
+                        <i class="fas fa-signal text-xs"></i>
+                        <i class="fas fa-wifi text-xs"></i>
+                        <span class="text-xs">100%</span>
+                        <i class="fas fa-battery-full text-xs"></i>
+                    </div>
+                </div>
+                <iframe src="preview.html"></iframe>
+            </div>
+            <div class="phone-label">风格选择与预览</div>
+        </div>
+    </div>
+</body>
+</html> 

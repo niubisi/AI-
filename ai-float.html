@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI参数识别浮层</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #000;
+            overflow: hidden;
+        }
+        
+        .camera-viewfinder {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+        }
+        
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 33.333% 33.333%;
+            pointer-events: none;
+        }
+        
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .ai-modal {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideUpFadeIn 0.4s ease-out;
+        }
+        
+        @keyframes slideUpFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(100px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .param-code {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 1px solid #333;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        
+        .success-animation {
+            animation: successPulse 0.6s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .import-button {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4a 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .import-button:hover {
+            background: linear-gradient(135deg, #ffed4a 0%, #ffd700 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .cancel-button {
+            background: rgba(100, 100, 100, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .cancel-button:hover {
+            background: rgba(150, 150, 150, 0.3);
+        }
+        
+        /* 图片加载失败时的后备样式 */
+        img {
+            background: inherit;
+        }
+    </style>
+</head>
+<body class="bg-black h-screen">
+    <!-- 顶部工具栏 -->
+    <div class="flex justify-between items-center px-4 py-3 bg-black bg-opacity-50 backdrop-blur-md">
+        <div class="flex items-center space-x-4">
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-bolt text-lg"></i>
+            </button>
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-adjust text-lg"></i>
+            </button>
+            <button class="text-yellow-400 bg-yellow-400 bg-opacity-20 px-3 py-1 rounded-full text-sm">
+                AI开启
+            </button>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-magic text-lg"></i>
+            </button>
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-expand-arrows-alt text-lg"></i>
+            </button>
+            <button class="text-white hover:text-yellow-400 transition-colors">
+                <i class="fas fa-cog text-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 主拍摄区域 -->
+    <div class="camera-viewfinder h-96 relative">
+        <!-- 九宫格辅助线 -->
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- 风格推荐卡片区 -->
+    <div class="px-4 py-3">
+        <div class="flex overflow-x-auto space-x-3 pb-2">
+            <div class="flex-shrink-0 w-20 text-center opacity-50">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-orange-400 to-red-500 mb-2">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=64&h=64&fit=crop&auto=format" 
+                         alt="暮霞" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">暮霞</span>
+            </div>
+            <div class="flex-shrink-0 w-20 text-center opacity-50">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-blue-400 to-purple-500 mb-2">
+                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=64&h=64&fit=crop&auto=format" 
+                         alt="晨曦" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">晨曦</span>
+            </div>
+            <div class="flex-shrink-0 w-20 text-center opacity-50">
+                <div class="w-16 h-16 mx-auto rounded-lg overflow-hidden bg-gradient-to-br from-gray-700 to-gray-900 mb-2">
+                    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=64&h=64&fit=crop&auto=format" 
+                         alt="夜幕" class="w-full h-full object-cover">
+                </div>
+                <span class="text-white text-xs">夜幕</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部控制区 -->
+    <div class="absolute bottom-0 left-0 right-0 pb-8">
+        <!-- 拍摄按钮区 -->
+        <div class="flex justify-center items-center mb-6 opacity-50">
+            <button class="w-6 h-6 text-white mr-8">
+                <i class="fas fa-images text-2xl"></i>
+            </button>
+            
+            <button class="w-20 h-20 rounded-full flex items-center justify-center bg-black border border-gray-800">
+                <div class="w-16 h-16 bg-gray-800 rounded-full"></div>
+            </button>
+            
+            <button class="w-6 h-6 text-white ml-8">
+                <i class="fas fa-sync-alt text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- 底部功能栏 -->
+        <div class="flex justify-center items-center space-x-12 opacity-50">
+            <button class="text-gray-400 text-sm">拍照</button>
+            <button class="text-gray-400 text-sm">录像</button>
+            <button class="text-gray-400 text-sm">更多</button>
+        </div>
+    </div>
+
+    <!-- AI口令识别浮层 -->
+    <div class="fixed inset-0 modal-backdrop flex items-center justify-center p-6 z-50">
+        <div class="ai-modal w-full max-w-sm rounded-2xl p-6">
+            <!-- 头部图标 -->
+            <div class="text-center mb-4">
+                <div class="w-16 h-16 mx-auto bg-yellow-400 bg-opacity-20 rounded-full flex items-center justify-center mb-3">
+                    <i class="fas fa-magic text-yellow-400 text-2xl"></i>
+                </div>
+                <h3 class="text-white text-lg font-semibold">检测到AI参数</h3>
+                <p class="text-gray-400 text-sm mt-1">发现剪贴板中的专业参数配置</p>
+            </div>
+
+            <!-- 参数预览 -->
+            <div class="param-code rounded-lg p-4 mb-6">
+                <div class="text-yellow-400 text-xs font-medium mb-2">参数内容预览：</div>
+                <div class="text-white text-xs leading-relaxed">
+                    <div class="mb-1"># 东方明珠夜景专业参数</div>
+                    <div class="text-green-400">ISO: 800</div>
+                    <div class="text-green-400">快门: 1/15s</div>
+                    <div class="text-green-400">光圈: f/2.8</div>
+                    <div class="text-green-400">白平衡: 钨丝灯</div>
+                    <div class="text-green-400">对焦: 无穷远</div>
+                    <div class="text-blue-400 mt-2">风格: 暮霞增强</div>
+                </div>
+            </div>
+
+            <!-- 参数来源信息 -->
+            <div class="bg-gray-800 bg-opacity-50 rounded-lg p-3 mb-6">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-white text-xs"></i>
+                    </div>
+                    <div>
+                        <div class="text-white text-sm font-medium">摄影师：张伟</div>
+                        <div class="text-gray-400 text-xs">专业摄影师 · 5.2万粉丝</div>
+                    </div>
+                    <div class="ml-auto">
+                        <div class="flex items-center text-yellow-400 text-xs">
+                            <i class="fas fa-star mr-1"></i>
+                            <span>4.8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="space-y-3">
+                <button class="import-button w-full py-3 px-4 rounded-xl text-black font-semibold">
+                    <i class="fas fa-download mr-2"></i>
+                    导入参数
+                </button>
+                <button class="cancel-button w-full py-3 px-4 rounded-xl text-white font-medium">
+                    取消
+                </button>
+            </div>
+
+            <!-- 提示信息 -->
+            <div class="text-center mt-4">
+                <p class="text-gray-500 text-xs">导入后将自动应用到专业模式</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示浮层 (隐藏状态) -->
+    <div id="successModal" class="fixed inset-0 flex items-center justify-center p-6 z-60 hidden">
+        <div class="bg-green-500 bg-opacity-90 backdrop-blur-md rounded-2xl p-6 text-center success-animation">
+            <div class="w-16 h-16 mx-auto bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-3">
+                <i class="fas fa-check text-white text-2xl"></i>
+            </div>
+            <h3 class="text-white text-lg font-semibold mb-2">AI参数已生效</h3>
+            <p class="text-white text-sm opacity-80">专业模式参数已自动配置</p>
+        </div>
+    </div>
+
+    <script>
+        // 图片加载错误处理
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('error', function() {
+                this.style.opacity = '0';
+                this.parentElement.style.background = 'inherit';
+            });
+        });
+
+        // 导入按钮点击事件
+        document.querySelector('.import-button').addEventListener('click', function() {
+            // 隐藏主浮层
+            document.querySelector('.modal-backdrop').style.display = 'none';
+            
+            // 显示成功提示
+            const successModal = document.getElementById('successModal');
+            successModal.classList.remove('hidden');
+            
+            // 3秒后自动隐藏成功提示
+            setTimeout(() => {
+                successModal.classList.add('hidden');
+                // 恢复界面活跃状态
+                document.querySelectorAll('.opacity-50').forEach(el => {
+                    el.classList.remove('opacity-50');
+                });
+            }, 3000);
+        });
+
+        // 取消按钮点击事件
+        document.querySelector('.cancel-button').addEventListener('click', function() {
+            document.querySelector('.modal-backdrop').style.display = 'none';
+            // 恢复界面活跃状态
+            document.querySelectorAll('.opacity-50').forEach(el => {
+                el.classList.remove('opacity-50');
+            });
+        });
+
+        // 点击背景关闭浮层
+        document.querySelector('.modal-backdrop').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+                // 恢复界面活跃状态
+                document.querySelectorAll('.opacity-50').forEach(el => {
+                    el.classList.remove('opacity-50');
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

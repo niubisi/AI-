@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI设置</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #000;
+        }
+        
+        .setting-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .setting-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-switch.active {
+            background: #ffd700;
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-switch.active::after {
+            left: 24px;
+        }
+        
+        .download-progress {
+            width: 0%;
+            transition: width 0.3s ease;
+            background: linear-gradient(90deg, #1a1a1a 0%, #333333 50%, #4a4a4a 100%);
+            box-shadow: 
+                inset 0 1px 3px rgba(0, 0, 0, 0.5),
+                0 0 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .download-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
+            border-radius: inherit;
+        }
+        
+        /* 进度条容器样式优化 */
+        .progress-container {
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+            border: 1px solid #333;
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.5),
+                0 1px 2px rgba(255, 255, 255, 0.05);
+        }
+        
+        .model-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .model-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4a 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+        
+        .download-btn.downloading {
+            background: rgba(100, 100, 100, 0.5);
+            cursor: not-allowed;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-black min-h-screen">
+    <!-- 顶部导航栏 -->
+    <div class="bg-black bg-opacity-90 backdrop-blur-md border-b border-gray-800">
+        <div class="flex items-center justify-between px-4 py-4">
+            <button class="text-white">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </button>
+            <h1 class="text-white text-lg font-semibold">AI相机设置</h1>
+            <button class="text-yellow-400">
+                <i class="fas fa-question-circle text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 设置内容 -->
+    <div class="px-4 pb-8">
+        <!-- AI功能开关 -->
+        <div class="mt-6 fade-in">
+            <h2 class="text-white text-lg font-semibold mb-4">AI功能</h2>
+            
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-yellow-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-brain text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">AI智能识别</div>
+                        <div class="text-gray-400 text-sm">自动识别场景并推荐参数</div>
+                    </div>
+                </div>
+                <div class="toggle-switch active"></div>
+            </div>
+
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-blue-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microphone text-blue-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">语音识别</div>
+                        <div class="text-gray-400 text-sm">通过语音指令调用参数</div>
+                    </div>
+                </div>
+                <div class="toggle-switch active"></div>
+            </div>
+
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-green-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-magic text-green-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">口令识别</div>
+                        <div class="text-gray-400 text-sm">自动检测剪贴板参数</div>
+                    </div>
+                </div>
+                <div class="toggle-switch active"></div>
+            </div>
+        </div>
+
+        <!-- AI模型管理 -->
+        <div class="mt-8 fade-in">
+            <h2 class="text-white text-lg font-semibold mb-4">AI模型管理</h2>
+            
+            <!-- 已安装模型 -->
+            <div class="model-card rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-cube text-white"></i>
+                        </div>
+                        <div>
+                            <div class="text-white font-medium">基础识别模型</div>
+                            <div class="text-gray-400 text-sm">v2.1.0 · 已安装</div>
+                        </div>
+                    </div>
+                    <div class="text-green-400 text-sm font-medium">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        已启用
+                    </div>
+                </div>
+                <div class="text-gray-300 text-sm">
+                    包含常见场景识别，如建筑、风景、人像等基础功能
+                </div>
+            </div>
+
+            <!-- 可下载模型 -->
+            <div class="model-card rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-star text-white"></i>
+                        </div>
+                        <div>
+                            <div class="text-white font-medium">专业摄影模型</div>
+                            <div class="text-gray-400 text-sm">v1.5.2 · 56.8MB</div>
+                        </div>
+                    </div>
+                    <button class="download-btn px-4 py-2 rounded-lg text-black text-sm font-medium">
+                        <i class="fas fa-download mr-1"></i>
+                        下载
+                    </button>
+                </div>
+                <div class="text-gray-300 text-sm mb-3">
+                    高级场景识别与专业参数推荐，支持复杂光线环境
+                </div>
+                <div class="flex items-center text-yellow-400 text-xs">
+                    <i class="fas fa-star mr-1"></i>
+                    <span class="mr-3">4.9/5.0</span>
+                    <i class="fas fa-download mr-1"></i>
+                    <span>12.5万次下载</span>
+                </div>
+            </div>
+
+            <!-- 下载中的模型 -->
+            <div class="model-card rounded-xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-camera text-white"></i>
+                        </div>
+                        <div>
+                            <div class="text-white font-medium">夜景增强模型</div>
+                            <div class="text-gray-400 text-sm">v3.0.1 · 下载中</div>
+                        </div>
+                    </div>
+                    <button class="download-btn downloading px-4 py-2 rounded-lg text-white text-sm font-medium">
+                        <i class="fas fa-spinner fa-spin mr-1"></i>
+                        68%
+                    </button>
+                </div>
+                <div class="text-gray-300 text-sm mb-3">
+                    专门优化夜景拍摄参数，提升暗光环境表现
+                </div>
+                <!-- 下载进度条 -->
+                <div class="w-full progress-container rounded-full h-2">
+                    <div class="download-progress h-2 rounded-full" style="width: 68%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 参数数据集 -->
+        <div class="mt-8 fade-in">
+            <h2 class="text-white text-lg font-semibold mb-4">参数数据集</h2>
+            
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-purple-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-database text-purple-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">社区参数库</div>
+                        <div class="text-gray-400 text-sm">摄影师分享的专业参数</div>
+                    </div>
+                </div>
+                <button class="text-yellow-400 text-sm">
+                    浏览 <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-orange-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-cloud-download-alt text-orange-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">自动更新</div>
+                        <div class="text-gray-400 text-sm">定期获取最新参数数据</div>
+                    </div>
+                </div>
+                <div class="toggle-switch"></div>
+            </div>
+        </div>
+
+        <!-- 高级设置 -->
+        <div class="mt-8 fade-in">
+            <h2 class="text-white text-lg font-semibold mb-4">高级设置</h2>
+            
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-red-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-tachometer-alt text-red-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">识别灵敏度</div>
+                        <div class="text-gray-400 text-sm">调整AI识别的响应速度</div>
+                    </div>
+                </div>
+                <button class="text-yellow-400 text-sm">
+                    中等 <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg mb-2">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-indigo-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-shield-alt text-indigo-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">隐私设置</div>
+                        <div class="text-gray-400 text-sm">管理数据使用权限</div>
+                    </div>
+                </div>
+                <button class="text-yellow-400 text-sm">
+                    设置 <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="setting-item flex items-center justify-between py-4 px-4 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gray-400 bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-trash-alt text-gray-400"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-medium">清除缓存</div>
+                        <div class="text-gray-400 text-sm">清理临时文件和缓存</div>
+                    </div>
+                </div>
+                <button class="text-red-400 text-sm">
+                    清除
+                </button>
+            </div>
+        </div>
+
+        <!-- 存储使用情况 -->
+        <div class="mt-8 mb-8 fade-in">
+            <h2 class="text-white text-lg font-semibold mb-4">存储使用</h2>
+            <div class="bg-gray-800 bg-opacity-50 rounded-xl p-4">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-gray-300 text-sm">AI模型</span>
+                    <span class="text-white text-sm font-medium">245.6 MB</span>
+                </div>
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-gray-300 text-sm">参数数据集</span>
+                    <span class="text-white text-sm font-medium">89.2 MB</span>
+                </div>
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-gray-300 text-sm">缓存文件</span>
+                    <span class="text-white text-sm font-medium">12.4 MB</span>
+                </div>
+                <div class="border-t border-gray-600 pt-3 mt-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-white font-medium">总计</span>
+                        <span class="text-yellow-400 font-semibold">347.2 MB</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 开关切换功能
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+
+        // 下载按钮功能
+        document.querySelectorAll('.download-btn:not(.downloading)').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!this.classList.contains('downloading')) {
+                    this.classList.add('downloading');
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>下载中...';
+                    
+                    // 模拟下载进度
+                    let progress = 0;
+                    const interval = setInterval(() => {
+                        progress += Math.random() * 10;
+                        if (progress >= 100) {
+                            progress = 100;
+                            clearInterval(interval);
+                            this.innerHTML = '<i class="fas fa-check mr-1"></i>已安装';
+                            this.classList.remove('downloading');
+                            this.style.background = 'rgba(34, 197, 94, 0.8)';
+                        } else {
+                            this.innerHTML = `<i class="fas fa-spinner fa-spin mr-1"></i>${Math.floor(progress)}%`;
+                        }
+                    }, 500);
+                }
+            });
+        });
+
+        // 设置项点击效果
+        document.querySelectorAll('.setting-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (!this.querySelector('.toggle-switch') && !this.querySelector('button')) {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 150);
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
